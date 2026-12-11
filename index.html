@@ -232,7 +232,7 @@
               <i class="fa-solid fa-clipboard-check text-indigo-600"></i>
               <span>จัดการการนิเทศนักศึกษา</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-1">คลิกที่แถบรายงานสถานะการนิเทศบนการ์ดนักศึกษาเพื่อดูรายงานผลการนิเทศ รูปภาพ หรือบันทึกการนิเทศเพิ่มเติม</p>
+            <p class="text-xs text-slate-500 mt-1">คลิกที่แถบรายงานสถานะการนิเทศบนการ์ดนักศึกษาเพื่อดูรายงานผลการนิเทศ แก้ไขข้อมูล รูปภาพ หรือบันทึกการนิเทศเพิ่มเติม</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
@@ -480,20 +480,24 @@
     </div>
   </div>
 
-  <!-- MODAL: TEACHER SUPERVISION RECORD -->
+  <!-- MODAL: TEACHER SUPERVISION RECORD (บันทึก / แก้ไขข้อมูลการนิเทศ) -->
   <div id="supervisionModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-[55] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center pb-2 border-b">
-        <h3 class="text-lg font-bold text-slate-800">บันทึกการออกนิเทศนักศึกษา</h3>
+        <div>
+          <h3 id="supModalTitle" class="text-lg font-bold text-slate-800">บันทึกการออกนิเทศนักศึกษา</h3>
+          <p id="supModalSubtitle" class="text-xs text-slate-500 mt-0.5 hidden"></p>
+        </div>
         <button onclick="closeModal('supervisionModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
 
       <form id="supervisionForm" onsubmit="saveSupervisionRecord(event)" class="space-y-3">
         <input type="hidden" id="supStudentId">
+        <input type="hidden" id="supMode" value="create">
         
         <div>
           <label class="block text-xs font-medium mb-1">ครั้งที่ (สูงสุด 3 ครั้ง/ภาคเรียน)</label>
-          <select id="supRound" required class="w-full px-3 py-2 border rounded-lg text-sm">
+          <select id="supRound" required class="w-full px-3 py-2 border rounded-lg text-sm disabled:bg-slate-100 disabled:text-slate-600">
             <option value="1">ครั้งที่ 1</option>
             <option value="2">ครั้งที่ 2</option>
             <option value="3">ครั้งที่ 3</option>
@@ -522,9 +526,13 @@
         <div class="pt-2 border-t">
           <div class="flex items-center space-x-2">
             <input type="checkbox" id="chkAttachPhoto" onchange="togglePhotoUpload(this)" class="w-4 h-4 text-indigo-600 rounded">
-            <label for="chkAttachPhoto" class="text-xs font-semibold text-slate-700 cursor-pointer">
+            <label for="chkAttachPhoto" id="lblAttachPhoto" class="text-xs font-semibold text-slate-700 cursor-pointer">
               <i class="fa-solid fa-camera text-indigo-600 mr-1"></i> ต้องการแนบภาพถ่ายการนิเทศ
             </label>
+          </div>
+
+          <div id="supExistingPhotoNote" class="hidden mt-2 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg">
+            <i class="fa-solid fa-circle-check mr-1"></i> มีรูปภาพเดิมบันทึกไว้แล้ว (หากไม่เลือกไฟล์ใหม่ ระบบจะคงรูปภาพเดิมไว้)
           </div>
 
           <div id="photoUploadBox" class="hidden mt-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
@@ -1149,7 +1157,6 @@
         allStudentData = Array.isArray(data) ? data : (data.students || []);
         const levels = [...new Set(allStudentData.map(x => x.level).filter(x => x && x !== '-'))];
         
-        // อัปเดตตัวเลือก Dropdown ระดับชั้นทั้งในหน้าหลักและหน้าจัดการการนิเทศ
         ['filterLevel', 'supFilterLevel'].forEach(selectId => {
           const levelSelect = document.getElementById(selectId);
           if (!levelSelect) return;
@@ -1317,12 +1324,12 @@
             </div>
           </div>
 
-          <!-- แถบรายงานสถานะการนิเทศ (คลิกเพื่อดูรายงานและรูปภาพ) -->
+          <!-- แถบรายงานสถานะการนิเทศ (คลิกเพื่อดูรายงาน แก้ไข และดูรูปภาพ) -->
           <button type="button" onclick="openSupervisionReportModal('${st.studentId}')" class="w-full text-left bg-slate-50 hover:bg-indigo-50/70 border-t border-slate-200 p-3.5 transition group cursor-pointer">
             <div class="flex items-center justify-between text-xs font-bold text-slate-700 group-hover:text-indigo-700 mb-1.5">
               <span><i class="fa-solid fa-chart-simple text-indigo-600 mr-1.5"></i>แถบรายงานสถานะการนิเทศ</span>
               <span class="text-[11px] text-indigo-600 font-semibold inline-flex items-center gap-1">
-                ดูรายงาน <i class="fa-solid fa-chevron-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
+                ดูรายงาน / แก้ไข <i class="fa-solid fa-chevron-right text-[10px] group-hover:translate-x-0.5 transition-transform"></i>
               </span>
             </div>
 
@@ -1386,7 +1393,12 @@
                 <span class="font-bold text-sm text-emerald-900 flex items-center gap-1.5">
                   <i class="fa-solid fa-circle-check text-emerald-600"></i> การนิเทศครั้งที่ ${r}
                 </span>
-                <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">นิเทศแล้ว</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">นิเทศแล้ว</span>
+                  <button type="button" onclick="openSupervision('${st.studentId}', ${r}, true)" class="text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded-full shadow-sm transition inline-flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-pen-to-square"></i> แก้ไข
+                  </button>
+                </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white p-3 rounded-xl border border-emerald-100">
@@ -1410,7 +1422,7 @@
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">ยังไม่มีข้อมูลการบันทึกผลการนิเทศในรอบนี้</p>
               </div>
-              <button type="button" onclick="openSupervision('${st.studentId}', ${r})" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+              <button type="button" onclick="openSupervision('${st.studentId}', ${r}, false)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
                 <i class="fa-solid fa-plus"></i> บันทึกผลการนิเทศครั้งที่ ${r}
               </button>
             </div>
@@ -1605,22 +1617,67 @@
       return { thumbUrl: cleanUrl, fallbackUrl: cleanUrl, viewUrl: cleanUrl };
     }
 
-    async function openSupervision(studentId, targetRound = null) {
+    async function openSupervision(studentId, targetRound = null, isEdit = false) {
       const supForm = document.getElementById('supervisionForm');
       if (supForm) supForm.reset();
 
+      const st = allStudentData.find(x => String(x.studentId).trim() === String(studentId).trim());
+      const existingSup = (st && st.supervisions && targetRound) ? st.supervisions[String(targetRound)] : null;
+      const editMode = Boolean(isEdit && existingSup);
+
       document.getElementById('supStudentId').value = studentId;
-      document.getElementById('supDate').value = '';
-      document.getElementById('supChannel').value = 'สถานประกอบการ';
-      document.getElementById('supNote').value = '';
+      document.getElementById('supMode').value = editMode ? 'edit' : 'create';
       document.getElementById('chkAttachPhoto').checked = false;
       togglePhotoUpload({ checked: false });
       document.getElementById('supPhotoInput').value = '';
 
-      if (targetRound) {
-        document.getElementById('supRound').value = String(targetRound);
+      const roundSelect = document.getElementById('supRound');
+      const modalTitle = document.getElementById('supModalTitle');
+      const modalSub = document.getElementById('supModalSubtitle');
+      const btnSave = document.getElementById('btnSaveSup');
+      const existingPhotoNote = document.getElementById('supExistingPhotoNote');
+      const lblAttachPhoto = document.getElementById('lblAttachPhoto');
+
+      if (editMode) {
+        modalTitle.innerText = `แก้ไขข้อมูลการนิเทศครั้งที่ ${targetRound}`;
+        modalSub.innerText = st ? `${st.studentId} - ${st.fullname}` : '';
+        modalSub.classList.remove('hidden');
+
+        roundSelect.value = String(targetRound);
+        roundSelect.disabled = true;
+
+        document.getElementById('supDate').value = existingSup.date || '';
+        document.getElementById('supChannel').value = existingSup.channel || 'สถานประกอบการ';
+        document.getElementById('supNote').value = existingSup.note || '';
+
+        btnSave.innerText = "บันทึกการแก้ไข";
+        btnSave.className = "w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-xl shadow-md transition cursor-pointer";
+
+        if (existingSup.imageUrl) {
+          existingPhotoNote.classList.remove('hidden');
+          lblAttachPhoto.innerHTML = '<i class="fa-solid fa-camera text-indigo-600 mr-1"></i> เปลี่ยนภาพถ่ายการนิเทศใหม่';
+        } else {
+          existingPhotoNote.classList.add('hidden');
+          lblAttachPhoto.innerHTML = '<i class="fa-solid fa-camera text-indigo-600 mr-1"></i> ต้องการแนบภาพถ่ายการนิเทศ';
+        }
       } else {
-        document.getElementById('supRound').value = '1';
+        modalTitle.innerText = "บันทึกการออกนิเทศนักศึกษา";
+        modalSub.innerText = st ? `${st.studentId} - ${st.fullname}` : '';
+        if (st) modalSub.classList.remove('hidden');
+        else modalSub.classList.add('hidden');
+
+        roundSelect.disabled = false;
+        roundSelect.value = targetRound ? String(targetRound) : '1';
+
+        document.getElementById('supDate').value = '';
+        document.getElementById('supChannel').value = 'สถานประกอบการ';
+        document.getElementById('supNote').value = '';
+
+        btnSave.innerText = "บันทึกการนิเทศ";
+        btnSave.className = "w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl shadow-md transition cursor-pointer";
+
+        existingPhotoNote.classList.add('hidden');
+        lblAttachPhoto.innerHTML = '<i class="fa-solid fa-camera text-indigo-600 mr-1"></i> ต้องการแนบภาพถ่ายการนิเทศ';
       }
       
       const box = document.getElementById('supHistory');
@@ -1665,6 +1722,8 @@
       const btn = document.getElementById('btnSaveSup');
       const chkPhoto = document.getElementById('chkAttachPhoto').checked;
       const fileInput = document.getElementById('supPhotoInput');
+      const mode = document.getElementById('supMode').value;
+      const apiAction = mode === 'edit' ? "updateSupervision" : "saveSupervision";
       
       const payload = {
         studentId: document.getElementById('supStudentId').value,
@@ -1680,16 +1739,16 @@
 
       const processAndSave = async () => {
         btn.disabled = true;
-        btn.innerText = "กำลังบันทึกข้อมูล...";
+        btn.innerText = mode === 'edit' ? "กำลังอัปเดตข้อมูล..." : "กำลังบันทึกข้อมูล...";
         
-        const res = await callApi("saveSupervision", payload);
+        const res = await callApi(apiAction, payload);
         const data = res.data || res;
 
         btn.disabled = false;
-        btn.innerText = "บันทึกการนิเทศ";
+        btn.innerText = mode === 'edit' ? "บันทึกการแก้ไข" : "บันทึกการนิเทศ";
 
         if (res.success || data.success) {
-          showToast(data.message || "บันทึกผลการนิเทศเรียบร้อย", true);
+          showToast(data.message || "บันทึกข้อมูลเรียบร้อย", true);
           closeModal('supervisionModal');
           loadTeacherDashboard();
         } else {
